@@ -1,21 +1,31 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-
-const NAV_ITEMS = [
-  { to: '/', label: 'Discover', end: true },
-  { to: '/bookings', label: 'My Bookings', end: false },
-];
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import useAuth from '../../features/auth/hooks/useAuth.js';
 
 /**
- * Primary top navigation bar with brand identity and responsive mobile menu.
+ * Primary top navigation bar adapting cleanly to authentication and admin role state.
  */
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const { user, isAuthenticated, isAdmin, isLoading, logout } = useAuth();
+  const navigate = useNavigate();
 
   const linkClass = ({ isActive }) =>
     `text-sm font-medium transition-colors ${
       isActive ? 'text-terracotta' : 'text-navy-soft hover:text-navy'
     }`;
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      setMobileMenuOpen(false);
+      navigate('/', { replace: true });
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   return (
     <header className="border-b border-border bg-surface">
@@ -53,37 +63,62 @@ export default function Navbar() {
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-7"
         >
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={linkClass}
-            >
-              {item.label}
+          <NavLink to="/" end className={linkClass}>
+            Discover
+          </NavLink>
+          {isAuthenticated && (
+            <NavLink to="/bookings" className={linkClass}>
+              My Bookings
             </NavLink>
-          ))}
+          )}
+          {isAuthenticated && isAdmin && (
+            <NavLink to="/admin" className={linkClass}>
+              Admin Dashboard
+            </NavLink>
+          )}
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
-          <NavLink
-            to="/login"
-            className={({ isActive }) =>
-              `rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                isActive
-                  ? 'bg-surface-muted text-navy'
-                  : 'text-navy-soft hover:bg-surface-muted hover:text-navy'
-              }`
-            }
-          >
-            Login
-          </NavLink>
-          <NavLink
-            to="/register"
-            className="rounded-lg bg-terracotta px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-terracotta-hover"
-          >
-            Register
-          </NavLink>
+          {isLoading ? (
+            <span className="text-xs font-medium text-slate-muted">
+              Checking session...
+            </span>
+          ) : isAuthenticated ? (
+            <>
+              <span className="rounded-lg border border-border bg-canvas px-3 py-1.5 text-sm font-medium text-navy">
+                {user.name}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                className="rounded-lg border border-border bg-surface px-3.5 py-2 text-sm font-medium text-navy-soft transition-colors hover:bg-surface-muted hover:text-navy cursor-pointer disabled:opacity-50"
+              >
+                {isLoggingOut ? 'Signing out...' : 'Logout'}
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink
+                to="/login"
+                className={({ isActive }) =>
+                  `rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-surface-muted text-navy'
+                      : 'text-navy-soft hover:bg-surface-muted hover:text-navy'
+                  }`
+                }
+              >
+                Login
+              </NavLink>
+              <NavLink
+                to="/register"
+                className="rounded-lg bg-terracotta px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-terracotta-hover"
+              >
+                Register
+              </NavLink>
+            </>
+          )}
         </div>
 
         <button
@@ -120,28 +155,62 @@ export default function Navbar() {
             >
               Discover
             </NavLink>
-            <NavLink
-              to="/bookings"
-              className={linkClass}
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              My Bookings
-            </NavLink>
-            <div className="mt-2 flex items-center gap-3 border-t border-border pt-3">
+            {isAuthenticated && (
               <NavLink
-                to="/login"
+                to="/bookings"
+                className={linkClass}
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 rounded-lg border border-border px-3.5 py-2 text-center text-sm font-medium text-navy hover:bg-surface-muted"
               >
-                Login
+                My Bookings
               </NavLink>
+            )}
+            {isAuthenticated && isAdmin && (
               <NavLink
-                to="/register"
+                to="/admin"
+                className={linkClass}
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 rounded-lg bg-terracotta px-3.5 py-2 text-center text-sm font-medium text-white hover:bg-terracotta-hover"
               >
-                Register
+                Admin Dashboard
               </NavLink>
+            )}
+
+            <div className="mt-2 border-t border-border pt-3">
+              {isLoading ? (
+                <span className="text-xs font-medium text-slate-muted">
+                  Checking session...
+                </span>
+              ) : isAuthenticated ? (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm font-medium text-navy">
+                    {user.name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={isLoggingOut}
+                    className="rounded-lg border border-border px-3.5 py-2 text-sm font-medium text-navy hover:bg-surface-muted"
+                  >
+                    {isLoggingOut ? 'Signing out...' : 'Logout'}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-3">
+                  <NavLink
+                    to="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex-1 rounded-lg border border-border px-3.5 py-2 text-center text-sm font-medium text-navy hover:bg-surface-muted"
+                  >
+                    Login
+                  </NavLink>
+                  <NavLink
+                    to="/register"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex-1 rounded-lg bg-terracotta px-3.5 py-2 text-center text-sm font-medium text-white hover:bg-terracotta-hover"
+                  >
+                    Register
+                  </NavLink>
+                </div>
+              )}
             </div>
           </nav>
         </div>

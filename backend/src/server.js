@@ -15,6 +15,13 @@ async function startServer() {
     process.exit(1);
   }
 
+  if (!config.jwtSecret) {
+    console.error(
+      'Startup failed: JWT_SECRET is not configured in the root .env file.'
+    );
+    process.exit(1);
+  }
+
   try {
     await connectDatabase(config.mongoUri);
     await Promise.all([User.init(), Event.init(), Booking.init()]);

@@ -1,5 +1,5 @@
 /**
- * Reusable text/search form input with optional leading icon and clear control.
+ * Reusable text/search/email form input with optional icon, action, and error message.
  */
 export default function Input({
   id,
@@ -8,8 +8,14 @@ export default function Input({
   className = '',
   leadingIcon = null,
   trailingAction = null,
+  error = '',
+  helperText = '',
   ...props
 }) {
+  const errorId = error && id ? `${id}-error` : undefined;
+  const helperId = helperText && id ? `${id}-helper` : undefined;
+  const describedBy = [errorId, helperId].filter(Boolean).join(' ') || undefined;
+
   return (
     <div className="w-full">
       {label && (
@@ -32,7 +38,13 @@ export default function Input({
         <input
           id={id}
           type={type}
-          className={`w-full rounded-xl border border-border bg-surface text-navy placeholder:text-slate-muted/80 py-3 text-sm sm:text-base shadow-xs transition-colors focus:border-navy focus:outline-none ${leadingIcon ? 'pl-10' : 'pl-4'} ${trailingAction ? 'pr-20' : 'pr-4'} ${className}`}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={describedBy}
+          className={`w-full rounded-xl border bg-surface text-navy placeholder:text-slate-muted/80 py-3 text-sm sm:text-base shadow-xs transition-colors focus:outline-none ${
+            error
+              ? 'border-terracotta focus:border-terracotta'
+              : 'border-border focus:border-navy'
+          } ${leadingIcon ? 'pl-10' : 'pl-4'} ${trailingAction ? 'pr-20' : 'pr-4'} ${className}`}
           {...props}
         />
         {trailingAction && (
@@ -41,6 +53,16 @@ export default function Input({
           </div>
         )}
       </div>
+      {helperText && !error && (
+        <p id={helperId} className="mt-1.5 text-xs text-slate-muted">
+          {helperText}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} role="alert" className="mt-1.5 text-xs font-medium text-terracotta">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

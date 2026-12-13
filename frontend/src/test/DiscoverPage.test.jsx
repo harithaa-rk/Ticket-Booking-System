@@ -3,7 +3,15 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import App from '../app/App.jsx';
+import * as authApi from '../features/auth/services/authApi.js';
 import * as eventsApi from '../services/eventsApi.js';
+
+vi.mock('../features/auth/services/authApi.js', () => ({
+  fetchCurrentUser: vi.fn(),
+  loginUser: vi.fn(),
+  registerUser: vi.fn(),
+  logoutUser: vi.fn(),
+}));
 
 vi.mock('../services/eventsApi.js', () => ({
   fetchUpcomingEvents: vi.fn(),
@@ -19,6 +27,7 @@ const renderApp = (initialEntries = ['/']) =>
 describe('INCUBYTE Tickets Application & Event Discovery Dashboard', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    authApi.fetchCurrentUser.mockResolvedValue(null);
   });
 
   it('renders application brand, tagline, hero, and navigation links', async () => {
@@ -32,9 +41,9 @@ describe('INCUBYTE Tickets Application & Event Discovery Dashboard', () => {
       screen.getByRole('heading', { name: /discover events worth experiencing/i })
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Discover' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'My Bookings' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Login' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Login' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Register' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'My Bookings' })).not.toBeInTheDocument();
 
     await waitFor(() => {
       expect(eventsApi.fetchUpcomingEvents).toHaveBeenCalledTimes(1);
