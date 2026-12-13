@@ -1,0 +1,23 @@
+{
+  "name": "incubyte-tickets",
+  "version": "0.1.0",
+  "private": true,
+  "description": "INCUBYTE Tickets — Event Ticket Booking System (Module 0 Foundation)",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "install:all": "npm install",
+    "dev:backend": "npm --workspace=backend run dev",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "start:backend": "npm --workspace=backend start",
+    "build:frontend": "npm --workspace=frontend run build",
+    "test:backend": "npm --workspace=backend test",
+    "test:frontend": "npm --workspace=frontend test",
+    "test": "npm test --workspaces",
+    "lint:backend": "npm --workspace=backend run lint",
+    "lint:frontend": "npm --workspace=frontend run lint",
+    "lint": "npm run lint --workspaces"
+  }
+}
